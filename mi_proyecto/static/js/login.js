@@ -1,7 +1,3 @@
-// Proyecto: BiblioSmart
-// Autor: Franco Alvarez
-// Descripcion: Valida el formulario de inicio de sesión antes de enviarlo.
-
 (() => {
   "use strict";
 
@@ -12,7 +8,11 @@
   const userError = document.getElementById("correo-error");
   const passwordError = document.getElementById("contrasena-error");
   const toggle = document.getElementById("toggle-password");
-  if (!user || !password || !userError || !passwordError) return;
+  const savedRole = localStorage.getItem("bibliosmart-demo-role");
+  const roleSelect = document.getElementById("demo-role");
+  if (savedRole && Array.from(roleSelect.options).some(option => option.value === savedRole)) {
+    roleSelect.value = savedRole;
+  }
 
   function validate(input, error, message) {
     const invalid = !input.value.trim();
@@ -40,11 +40,15 @@
   });
 
   form.addEventListener("submit", event => {
+    event.preventDefault();
     const validUser = validate(user, userError, "Ingresa tu usuario o correo.");
     const validPassword = validate(password, passwordError, "Ingresa tu contraseña.");
     if (!validUser || !validPassword) {
-      event.preventDefault();
       (validUser ? password : user).focus();
+      return;
     }
+    const destination = document.getElementById("demo-role").value;
+    if (form.elements.recordar.checked) localStorage.setItem("bibliosmart-demo-role", destination);
+    window.location.assign(destination);
   });
 })();

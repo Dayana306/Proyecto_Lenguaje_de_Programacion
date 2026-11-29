@@ -1,15 +1,9 @@
-// Proyecto: BiblioSmart
-// Autor: Franco Alvarez
-// Descripcion: Dibuja los gráficos con los datos enviados por Django.
-
 (() => {
   "use strict";
   if (!window.Chart) return;
 
-  const reportDataNode = document.getElementById("report-chart-data");
-  const reportData = reportDataNode ? JSON.parse(reportDataNode.textContent) : {};
   const grid = "#4d91bd";
-  const labels = reportData.month_labels || [];
+  const labels = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
   const loansCanvas = document.getElementById("loansChart");
   if (loansCanvas) {
     new Chart(loansCanvas, {
@@ -18,7 +12,7 @@
         labels,
         datasets: [{
           label: "Préstamos",
-          data: reportData.month_values || [],
+          data: [64, 72, 81, 76, 93, 88, 102, 96, 112, 107, 128, null],
           borderColor: grid,
           backgroundColor: "rgba(77,145,189,.12)",
           fill: true,
@@ -45,8 +39,8 @@
     new Chart(popularCanvas, {
       type: "doughnut",
       data: {
-        labels: reportData.popular_labels || [],
-        datasets: [{ data: reportData.popular_values || [], backgroundColor: ["#3279ad", "#71b5a0", "#e7b969", "#d9e3eb"], borderWidth: 0, hoverOffset: 4 }],
+        labels: ["Cien años de soledad", "El principito", "El mundo de Sofía", "Otros"],
+        datasets: [{ data: [32, 25, 21, 22], backgroundColor: ["#3279ad", "#71b5a0", "#e7b969", "#d9e3eb"], borderWidth: 0, hoverOffset: 4 }],
       },
       options: {
         responsive: true,

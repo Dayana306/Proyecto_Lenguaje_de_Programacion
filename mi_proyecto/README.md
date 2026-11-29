@@ -1,52 +1,28 @@
-<!--
-Proyecto: BiblioSmart
-Autor: Franco Alvarez
-Descripcion: Instrucciones para ejecutar la aplicación y cargar datos demo.
--->
-# BiblioSmart
+# BiblioSmart · Frontend de demostración
 
-Aplicación Django con PostgreSQL, Bootstrap 5, CSS y JavaScript. Los libros,
-usuarios, préstamos y materiales se consultan desde los modelos de Django.
-El inicio de sesión usa las cuentas de la tabla `usuario`.
+Interfaz modular realizada con Django, Bootstrap 5, CSS y JavaScript. No contiene
+modelos, migraciones, autenticación real ni almacenamiento de los datos de
+demostración.
 
-## Preparar y ejecutar
+## Ejecutar localmente
 
-Desde esta carpeta, con Python 3 instalado:
+Desde esta carpeta:
 
-```powershell
-py -3.15 manage.py migrate
-py -3.15 manage.py seed_demo_data
-py -3.15 manage.py runserver
+```bash
+python manage.py runserver
 ```
 
-La conexión a PostgreSQL se configura en `config/settings.py`.
-Visita `http://127.0.0.1:8000/`.
+Visita `http://127.0.0.1:8000/`. Para probar los perfiles, selecciona Estudiante,
+Docente o Bibliotecario en la pantalla de acceso. El usuario y la contraseña
+solo se validan como campos obligatorios.
 
-## Cuentas de demostración
+## Vistas
 
-El comando `seed_demo_data` crea las cuentas de ejemplo solo cuando aún no
-existen. Las cuentas nuevas usan esta contraseña:
-
-```text
-Demo2026!
-```
-
-Ejemplos de correo para iniciar sesión:
-
-- `camila.fernandez@demo.edu.pe` (Estudiante)
-- `maria.rojas@demo.edu.pe` (Docente)
-- `jorge.castillo@demo.edu.pe` (Bibliotecario)
-
-Las contraseñas se guardan cifradas. Ejecutar nuevamente el comando no cambia
-la contraseña de una cuenta ya existente.
-
-## Secciones
-
-- `/`: inicio de sesión.
+- `/` y `/recuperar-clave/`: inicio y recuperación de contraseña.
 - `/estudiante/`, `/docente/` y `/lectura/`: catálogo y lector.
 - `/bibliotecario/`, `/bibliotecario/libros/`,
-  `/bibliotecario/usuarios/` y `/bibliotecario/reportes/`: administración.
+  `/bibliotecario/usuarios/` y `/bibliotecario/reportes/`: vistas administrativas.
 
-La recuperación de contraseña y algunas acciones de materiales todavía son
-demostrativas. Bootstrap, Bootstrap Icons, Google Fonts y Chart.js se cargan
-desde sus CDN.
+La interfaz requiere conexión a internet para cargar Bootstrap, Bootstrap Icons,
+Google Fonts y Chart.js desde sus CDN. Los recursos de usuario son archivos
+locales de ejemplo y no se suben ni persisten.
