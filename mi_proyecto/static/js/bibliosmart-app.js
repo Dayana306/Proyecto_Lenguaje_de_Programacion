@@ -1,3 +1,7 @@
+// Proyecto: BiblioSmart
+// Autor: Franco Alvarez
+// Descripcion: Gestiona las interacciones compartidas de las páginas de la aplicación.
+
 (() => {
   "use strict";
 
@@ -33,6 +37,16 @@
 
   function modalInstance(element) {
     return window.bootstrap?.Modal && element ? bootstrap.Modal.getOrCreateInstance(element) : null;
+  }
+
+  function updateUserRoleFields(form) {
+    if (!form) return;
+    const role = form.elements.rol.value;
+    $$("[data-user-role-fields]", form).forEach(group => {
+      const visible = group.dataset.userRoleFields === role;
+      group.hidden = !visible;
+      $$("input", group).forEach(input => { input.required = visible; });
+    });
   }
 
   function refreshTable(table) {
@@ -213,6 +227,7 @@
       const title = $(".modal-title", modal);
       if (title) title.textContent = modal.id === "userFormModal" ? "Registrar usuario" : "Registrar libro";
       $("form", modal)?.reset();
+      updateUserRoleFields($("form[data-user-form]", modal));
     }
     const toastTrigger = target.closest("[data-toast]");
     if (toastTrigger) showToast(toastTrigger.dataset.toast);
@@ -259,11 +274,19 @@
 
     const deleteButton = target.closest("[data-delete-row]");
     if (deleteButton) {
+      event.preventDefault();
       pendingDelete = deleteButton.closest("tr");
       modalInstance($("#confirmModal"))?.show();
     }
 
     if (target.closest("[data-confirm-delete]") && pendingDelete) {
+      const deleteForm = $("form[data-server-delete]", pendingDelete);
+      if (deleteForm) {
+        modalInstance($("#confirmModal"))?.hide();
+        deleteForm.submit();
+        pendingDelete = null;
+        return;
+      }
       const table = pendingDelete.closest("table");
       pendingDelete.remove();
       pendingDelete = null;
@@ -273,7 +296,7 @@
     }
 
     const toggleUser = target.closest("[data-toggle-user]");
-    if (toggleUser) {
+    if (toggleUser && !toggleUser.closest("form[data-user-toggle]")) {
       const row = toggleUser.closest("tr");
       const active = row.dataset.status !== "Suspendido";
       row.dataset.status = active ? "Suspendido" : "Activo";
@@ -302,17 +325,24 @@
         const title = $(".modal-title", modal);
         if (title) title.textContent = edit.hasAttribute("data-edit-user") ? "Editar usuario" : "Editar libro";
         if (edit.hasAttribute("data-edit-user")) {
-          form.elements.name.value = edit.dataset.editUser;
-          form.elements.email.value = edit.dataset.userEmail;
-          form.elements.code.value = edit.dataset.userCode;
-          form.elements.role.value = edit.dataset.userRole;
+          form.elements.id_usuario.value = edit.dataset.userId;
+          form.elements.nombre_completo.value = edit.dataset.editUser;
+          form.elements.correo_electronico.value = edit.dataset.userEmail;
+          form.elements.rol.value = edit.dataset.userRole;
+          form.elements.contrasenia.value = "";
+          form.elements.codigo.value = edit.dataset.userCode || "";
+          form.elements.grado.value = edit.dataset.userGrade || "";
+          form.elements.seccion.value = edit.dataset.userSection || "";
+          form.elements.area.value = edit.dataset.userArea || "";
+          updateUserRoleFields(form);
         } else {
-          form.elements.title.value = $("strong", row)?.textContent || "";
-          form.elements.author.value = $("small", row)?.textContent || "";
-          form.elements.category.value = row.dataset.category || "";
-          form.elements.year.value = row.cells[2]?.textContent.trim() || "";
-          form.elements.format.value = row.cells[3]?.textContent.trim() || "PDF";
-          form.elements.licenses.value = $(".license-count", row)?.textContent || 1;
+          form.elements.id_libro.value = row.dataset.bookId || "";
+          form.elements.titulo.value = $("strong", row)?.textContent || "";
+          form.elements.autor.value = $("small", row)?.textContent || "";
+          form.elements.categoria.value = row.dataset.category || "";
+          form.elements.anio_publicacion.value = row.cells[2]?.textContent.trim() === "—" ? "" : row.cells[2]?.textContent.trim() || "";
+          form.elements.formato.value = row.cells[3]?.textContent.trim() || "PDF";
+          form.elements.cantidad_licencias.value = $(".license-count", row)?.textContent || 1;
         }
         modalInstance(modal)?.show();
       }
@@ -373,6 +403,9 @@
 
   document.addEventListener("change", event => {
     const target = event.target;
+    if (target.matches("[data-user-form] select[name='rol']")) {
+      updateUserRoleFields(target.form);
+    }
     if (target.matches("[data-table-filter]")) {
       const table = $(`#${CSS.escape(target.dataset.tableFilter)}`);
       if (table) {
@@ -399,7 +432,7 @@
     }
     if (target.matches("[data-document-name]")) {
       const output = $("[data-file-name]");
-      if (output) output.textContent = target.files?.[0]?.name || "PDF o ePub. Archivo local de demostración; no se almacena.";
+      if (output) output.textContent = target.files?.[0]?.name || "Selecciona un documento PDF o EPUB para almacenarlo en el servidor.";
     }
   });
 
@@ -524,5 +557,10 @@
   }
 
   $$("table[id]").forEach(refreshTable);
+  updateUserRoleFields($("form[data-user-form]"));
+  const bookFormModal = $("#bookFormModal[data-open-on-load]");
+  if (bookFormModal) modalInstance(bookFormModal)?.show();
+  const userFormModal = $("#userFormModal[data-open-on-load]");
+  if (userFormModal) modalInstance(userFormModal)?.show();
   refreshCatalog();
 })();

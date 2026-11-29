@@ -1,4 +1,4 @@
-CREATE DATABASE biblioteca_digital;
+CREATE DATABASE bibliosmart_db;
 
 
 CREATE TABLE Usuario (
