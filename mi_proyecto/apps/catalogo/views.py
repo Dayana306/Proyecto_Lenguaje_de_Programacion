@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.core.files.storage import default_storage
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from apps.autenticacion.decorators import requiere_roles
 from apps.gestion_usuarios.models import Docente
@@ -234,6 +235,7 @@ def visor_lectura(request):
 
 
 @requiere_roles("Estudiante", "Docente")
+@xframe_options_sameorigin
 def archivo_libro(request, libro_id):
     book = get_object_or_404(
         LibroDigital,
