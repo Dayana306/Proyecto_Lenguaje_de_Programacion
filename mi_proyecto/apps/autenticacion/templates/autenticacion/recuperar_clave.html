@@ -13,17 +13,9 @@
   <section class="auth-panel"><div class="auth-card">
     <div class="auth-mobile-brand"><span class="brand-symbol"><i class="bi bi-book-half"></i></span><strong>BiblioSmart</strong></div>
     <a class="back-to-login" href="{% url 'autenticacion:login' %}"><i class="bi bi-arrow-left"></i> Volver al inicio de sesión</a>
-    <span class="auth-kicker">RECUPERACIÓN DE CUENTA</span><h2>¿Olvidaste tu contraseña?</h2><p class="auth-intro">Escribe tu correo institucional. Te enviaremos las instrucciones para restablecerla.</p>
-    <form id="recovery-form" novalidate>
-      <label class="auth-label" for="recovery-email">Correo electrónico</label>
-      <div class="input-wrap"><i class="bi bi-envelope"></i><input type="email" id="recovery-email" name="email" placeholder="nombre@colegio.edu.pe" autocomplete="email" required></div>
-      <small class="field-error" id="recovery-error"></small>
-      <div class="recovery-feedback" id="recovery-feedback" role="status" hidden></div>
-      <button class="auth-submit mt-4" type="submit">Enviar instrucciones <i class="bi bi-send"></i></button>
-    </form>
-    <p class="demo-hint"><i class="bi bi-info-circle"></i> Esta demostración muestra el flujo visual, no envía correos.</p>
+    <span class="auth-kicker">RECUPERACIÓN DE CUENTA</span><h2>Recuperar contraseña</h2>
+    <div class="alert alert-info mt-3" role="status"><i class="bi bi-info-circle"></i> La recuperación de contraseña es una simulación académica. No se envían correos ni se modifica la contraseña.</div>
   </div></section>
 </main>
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container" aria-live="polite"></div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/recuperar_clave.js' %}" defer></script>{% endblock %}

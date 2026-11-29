@@ -10,21 +10,26 @@ Descripcion: Presenta estadísticas y reportes calculados desde PostgreSQL.
 {% block content %}
 <div class="page-heading">
   <div><span class="eyebrow">INFORMACIÓN PARA DECIDIR</span><h1>Reportes y estadísticas</h1><p>Conoce el uso de la biblioteca y el interés de los lectores.</p></div>
-  <div class="heading-actions"><button class="btn btn-outline-primary" type="button" data-export="csv" data-export-report><i class="bi bi-file-earmark-spreadsheet"></i> Exportar Excel</button><button class="btn btn-primary" type="button" data-export="pdf" data-export-report><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</button></div>
+  <a class="btn btn-outline-primary" href="#generar-reporte"><i class="bi bi-file-earmark-arrow-down"></i> Generar reporte</a>
 </div>
-<section class="report-filters">
+<form class="report-filters" id="generar-reporte" method="post">
+  {% csrf_token %}
   <div class="report-filter-title"><i class="bi bi-sliders"></i><strong>Filtrar reportes</strong></div>
-  <label>Desde<input type="date" class="form-control" value="{{ current_year }}-01-01" data-report-filter></label>
-  <label>Hasta<input type="date" class="form-control" value="{{ current_year }}-12-31" data-report-filter></label>
-  <label>Usuario<select class="form-select" data-report-filter><option>Todos los usuarios</option><option>Estudiantes</option><option>Docentes</option></select></label>
-  <label>Libro<select class="form-select" data-report-filter><option>Todos los libros</option>{% for book in books %}<option>{{ book.titulo }}</option>{% endfor %}</select></label>
-  <button class="btn btn-primary" type="button" data-apply-report-filters>Aplicar filtros</button>
-</section>
+  <label>Desde<input type="date" name="periodo_inicio" class="form-control" value="{{ default_period_start|date:'Y-m-d' }}" required></label>
+  <label>Hasta<input type="date" name="periodo_fin" class="form-control" value="{{ default_period_end|date:'Y-m-d' }}" required></label>
+  <label>Formato<select class="form-select" name="formato" required><option value="PDF">PDF</option><option value="EXCEL">Excel</option></select></label>
+  <button class="btn btn-primary" type="submit"><i class="bi bi-file-earmark-arrow-down"></i> Generar y guardar</button>
+</form>
+{% if generated_report %}<div class="alert alert-success mt-3" role="status">Reporte {{ generated_report.formato }} guardado. <a class="alert-link" href="{% url 'reportes:descargar' generated_report.pk %}">Descargar ahora</a></div>{% endif %}
 <section class="stat-grid report-stats">
   <article class="stat-card"><span class="stat-icon blue"><i class="bi bi-journals"></i></span><div><span class="stat-label">Libros registrados</span><strong>{{ book_count }}</strong><small>{{ category_count }} categorías</small></div></article>
   <article class="stat-card"><span class="stat-icon mint"><i class="bi bi-people"></i></span><div><span class="stat-label">Usuarios</span><strong>{{ user_count }}</strong><small>{{ active_count }} cuentas activas</small></div></article>
   <article class="stat-card"><span class="stat-icon violet"><i class="bi bi-arrow-left-right"></i></span><div><span class="stat-label">Préstamos este mes</span><strong>{{ current_loans }}</strong><small>{{ current_month_name }} {{ current_year }}</small></div></article>
   <article class="stat-card"><span class="stat-icon amber"><i class="bi bi-hourglass-split"></i></span><div><span class="stat-label">Pendientes</span><strong>{{ pending_count }}</strong><small>Por revisar</small></div></article>
+</section>
+<section class="content-section saved-reports">
+  <div class="section-head"><div><span class="eyebrow">REPORTES GUARDADOS</span><h2>Mis reportes generados</h2><p>Archivos almacenados para descargarlos cuando los necesites.</p></div></div>
+  <div class="table-card"><div class="table-responsive"><table class="table align-middle data-table"><thead><tr><th>Tipo</th><th>Período</th><th>Formato</th><th>Generado</th><th></th></tr></thead><tbody>{% for report in saved_reports %}<tr><td>{{ report.tipo }}</td><td>{{ report.periodo_inicio|date:"d M Y" }} – {{ report.periodo_fin|date:"d M Y" }}</td><td>{{ report.formato }}</td><td>{{ report.fecha_generacion|date:"d M Y H:i" }}</td><td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{% url 'reportes:descargar' report.pk %}"><i class="bi bi-download"></i> Descargar</a></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-secondary py-4">Todavía no hay reportes guardados.</td></tr>{% endfor %}</tbody></table></div></div>
 </section>
 <section class="chart-grid">
   <article class="chart-card"><div class="chart-heading"><div><h2>Actividad de préstamos</h2><p>Solicitudes por mes · {{ current_year }}</p></div><span class="chart-legend"><i></i> Préstamos</span></div><div class="chart-canvas"><canvas id="loansChart" aria-label="Gráfico de préstamos por mes"></canvas></div></article>

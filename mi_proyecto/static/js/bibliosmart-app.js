@@ -237,31 +237,13 @@
       $$("[data-detail]").forEach(node => {
         node.textContent = detailTrigger.dataset[node.dataset.detail] || "No especificado";
       });
+      const readerLink = $("[data-reader-book-link]");
+      if (readerLink && detailTrigger.dataset.id) {
+        const readerUrl = new URL(readerLink.dataset.readerUrl, window.location.origin);
+        readerUrl.searchParams.set("libro", detailTrigger.dataset.id);
+        readerLink.href = readerUrl.toString();
+      }
       modalInstance($("#bookDetailsModal"))?.show();
-    }
-
-    const loanTrigger = target.closest("[data-loan-request]");
-    if (loanTrigger) {
-      loanTrigger.disabled = true;
-      loanTrigger.innerHTML = 'Solicitado <i class="bi bi-check2"></i>';
-      loanTrigger.classList.remove("btn-primary");
-      loanTrigger.classList.add("btn-outline-primary");
-      showToast(`Solicitud de “${loanTrigger.dataset.loanRequest}” registrada en esta demostración.`);
-    }
-
-    const loanAction = target.closest("[data-loan-action]");
-    if (loanAction) {
-      const row = loanAction.closest("tr");
-      const status = loanAction.dataset.loanAction;
-      row.dataset.status = status;
-      const badge = $(".status-badge", row);
-      badge.className = `status-badge status-${status.toLocaleLowerCase()}`;
-      badge.textContent = status;
-      $$("[data-loan-action]", row).forEach(button => button.remove());
-      const count = $('[data-count-status="Pendiente"]');
-      if (count) count.textContent = String(Math.max(0, Number(count.textContent) - 1));
-      showToast(`Solicitud ${status.toLocaleLowerCase()} correctamente.`);
-      refreshTable($("#loans-table"));
     }
 
     const details = target.closest("[data-loan-details]");
@@ -348,14 +330,6 @@
       }
     }
 
-    const download = target.closest("[data-download-demo]");
-    if (download) {
-      const filename = `${download.dataset.downloadDemo.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-")}.txt`;
-      const content = `BiblioSmart · Material educativo de demostración\n${download.dataset.downloadDemo}\n\nArchivo de muestra.`;
-      downloadBlob(content, filename, "text/plain;charset=utf-8");
-      showToast("Se descargó un archivo de demostración.");
-    }
-
     if (target.closest("[data-reader-prev]")) changeReaderPage(-1);
     if (target.closest("[data-reader-next]")) changeReaderPage(1);
     if (target.closest("[data-zoom-in]")) changeZoom(10);
@@ -368,7 +342,6 @@
 
     const exportButton = target.closest("[data-export]");
     if (exportButton) exportData(exportButton);
-    if (target.closest("[data-apply-report-filters]")) showToast("Filtros aplicados a los datos de demostración.");
   });
 
   document.addEventListener("input", event => {
@@ -433,26 +406,6 @@
     if (target.matches("[data-document-name]")) {
       const output = $("[data-file-name]");
       if (output) output.textContent = target.files?.[0]?.name || "Selecciona un documento PDF o EPUB para almacenarlo en el servidor.";
-    }
-  });
-
-  document.addEventListener("submit", event => {
-    const form = event.target;
-    if (form.matches("[data-demo-form]")) {
-      event.preventDefault();
-      if (!form.reportValidity()) return;
-      addTableRecord(form);
-      const modal = form.closest(".modal");
-      modalInstance(modal)?.hide();
-      form.reset();
-      const preview = $("[data-image-preview]");
-      if (preview) {
-        preview.src = "";
-        preview.hidden = true;
-      }
-      const title = $(".modal-title", modal);
-      if (title) title.textContent = modal.id === "userFormModal" ? "Registrar usuario" : modal.id === "bookFormModal" ? "Registrar libro" : title.textContent;
-      showToast("Cambios guardados en la vista de demostración.");
     }
   });
 
@@ -562,5 +515,7 @@
   if (bookFormModal) modalInstance(bookFormModal)?.show();
   const userFormModal = $("#userFormModal[data-open-on-load]");
   if (userFormModal) modalInstance(userFormModal)?.show();
+  const materialModal = $("#materialModal[data-open-on-load]");
+  if (materialModal) modalInstance(materialModal)?.show();
   refreshCatalog();
 })();

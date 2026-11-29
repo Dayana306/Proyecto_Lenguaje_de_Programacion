@@ -23,23 +23,31 @@ Descripcion: Plantilla principal de navegación y estructura de la aplicación.
 {% block body %}
 <div class="app-shell">
   <aside class="sidebar" id="app-sidebar">
-    <a class="brand" href="{% url 'catalogo:estudiante' %}">
+    <a class="brand" href="{% if request.usuario.rol == 'Estudiante' %}{% url 'catalogo:estudiante' %}{% elif request.usuario.rol == 'Docente' %}{% url 'catalogo:docente' %}{% else %}{% url 'prestamos:gestionar' %}{% endif %}">
       <span class="brand-symbol"><i class="bi bi-book-half"></i></span>
       <span>Biblio<strong>Smart</strong><small>Biblioteca digital</small></span>
     </a>
-    <div class="sidebar-label">ESPACIO PERSONAL</div>
-    <nav class="side-nav" aria-label="Navegación principal">
-      <a class="{% if active_page == 'student' %}active{% endif %}" href="{% url 'catalogo:estudiante' %}"><i class="bi bi-grid-1x2"></i> Panel estudiante</a>
-      <a class="{% if active_page == 'teacher' %}active{% endif %}" href="{% url 'catalogo:docente' %}"><i class="bi bi-easel"></i> Panel docente</a>
-      <a class="{% if active_page == 'reader' %}active{% endif %}" href="{% url 'catalogo:visor_lectura' %}"><i class="bi bi-book"></i> Lector digital</a>
-    </nav>
-    <div class="sidebar-label">ADMINISTRACIÓN</div>
-    <nav class="side-nav" aria-label="Administración">
-      <a class="{% if active_page == 'loans' %}active{% endif %}" href="{% url 'prestamos:gestionar' %}"><i class="bi bi-arrow-left-right"></i> Préstamos <span class="nav-count">4</span></a>
-      <a class="{% if active_page == 'books' %}active{% endif %}" href="{% url 'gestion_libros:gestionar' %}"><i class="bi bi-journals"></i> Gestión de libros</a>
-      <a class="{% if active_page == 'users' %}active{% endif %}" href="{% url 'gestion_usuarios:gestionar' %}"><i class="bi bi-people"></i> Usuarios</a>
-      <a class="{% if active_page == 'reports' %}active{% endif %}" href="{% url 'reportes:generar' %}"><i class="bi bi-bar-chart-line"></i> Reportes</a>
-    </nav>
+    {% if request.usuario.rol == "Estudiante" %}
+      <div class="sidebar-label">MI ESPACIO</div>
+      <nav class="side-nav" aria-label="Navegación principal">
+        <a class="{% if active_page == 'student' %}active{% endif %}" href="{% url 'catalogo:estudiante' %}"><i class="bi bi-grid-1x2"></i> Mi biblioteca</a>
+        <a class="{% if active_page == 'reader' %}active{% endif %}" href="{% url 'catalogo:visor_lectura' %}"><i class="bi bi-book"></i> Lector digital</a>
+      </nav>
+    {% elif request.usuario.rol == "Docente" %}
+      <div class="sidebar-label">MI ESPACIO</div>
+      <nav class="side-nav" aria-label="Navegación principal">
+        <a class="{% if active_page == 'teacher' %}active{% endif %}" href="{% url 'catalogo:docente' %}"><i class="bi bi-easel"></i> Panel docente</a>
+        <a class="{% if active_page == 'reader' %}active{% endif %}" href="{% url 'catalogo:visor_lectura' %}"><i class="bi bi-book"></i> Lector digital</a>
+      </nav>
+    {% elif request.usuario.rol == "Bibliotecario" %}
+      <div class="sidebar-label">ADMINISTRACIÓN</div>
+      <nav class="side-nav" aria-label="Administración">
+        <a class="{% if active_page == 'loans' %}active{% endif %}" href="{% url 'prestamos:gestionar' %}"><i class="bi bi-arrow-left-right"></i> Préstamos{% if nav_pending_count %}<span class="nav-count">{{ nav_pending_count }}</span>{% endif %}</a>
+        <a class="{% if active_page == 'books' %}active{% endif %}" href="{% url 'gestion_libros:gestionar' %}"><i class="bi bi-journals"></i> Gestión de libros</a>
+        <a class="{% if active_page == 'users' %}active{% endif %}" href="{% url 'gestion_usuarios:gestionar' %}"><i class="bi bi-people"></i> Usuarios</a>
+        <a class="{% if active_page == 'reports' %}active{% endif %}" href="{% url 'reportes:generar' %}"><i class="bi bi-bar-chart-line"></i> Reportes</a>
+      </nav>
+    {% endif %}
     <div class="sidebar-bottom">
       <div class="help-card"><span class="help-icon"><i class="bi bi-lightbulb"></i></span><strong>¿Necesitas ayuda?</strong><small>Consulta la guía de uso de BiblioSmart.</small><button type="button" class="link-button" data-toast="Próximamente: guía de uso">Ver guía <i class="bi bi-arrow-right"></i></button></div>
       <div class="school-caption"><i class="bi bi-mortarboard"></i><span>Colegio Privado Uni<br><small>Sociedad Comercial de Responsabilidad Limitada</small></span></div>
@@ -64,7 +72,10 @@ Descripcion: Plantilla principal de navegación y estructura de la aplicación.
         </div>
       </div>
     </header>
-    <main class="page-content">{% block content %}{% endblock %}</main>
+    <main class="page-content">
+      {% if messages %}<div class="app-messages" aria-live="polite">{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="status">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
     <footer class="app-footer"><span>© 2026 BiblioSmart</span><span>Una comunidad que aprende leyendo <i class="bi bi-heart-fill"></i></span></footer>
   </div>
 </div>

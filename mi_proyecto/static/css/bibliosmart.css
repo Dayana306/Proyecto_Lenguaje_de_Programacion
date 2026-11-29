@@ -353,6 +353,30 @@ button, input, select { font: inherit; }
   .reader-text h2 { font-size: 23px; }
   .table-bottom { align-items: flex-start; flex-direction: column; gap: 10px; }
 }
+.book-card-actions form,.table-actions form { display: inline-flex; margin: 0; }
+.resource-info small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.reader-select-form { display: flex; max-width: 760px; align-items: end; gap: 12px; margin: 0 0 20px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.reader-select-form label { display: grid; flex: 1; gap: 7px; color: var(--ink); font-size: 12px; font-weight: 600; }
+.reader-file-viewer { overflow: hidden; min-height: 65vh; border: 1px solid var(--line); border-radius: var(--radius); background: #e9edf2; }
+.reader-file-viewer iframe { display: block; width: 100%; height: min(78vh, 960px); border: 0; background: white; }
+.epub-viewer { min-height: 0; padding: 20px; background: white; }
+.epub-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.epub-content { max-width: 780px; min-height: 48vh; margin: 30px auto; color: var(--ink); font: 16px/1.85 Georgia, serif; }
+.epub-content img { max-width: 100%; height: auto; }
+.epub-content h1,.epub-content h2,.epub-content h3 { margin: 1.4em 0 .6em; color: var(--navy); font-family: Manrope, sans-serif; line-height: 1.35; }
+.epub-content p { margin: 0 0 1em; }
+.reader-empty { margin-top: 30px; }
+.app-messages { margin-bottom: 16px; }
+.app-messages .alert { margin-bottom: 9px; }
+.saved-reports { margin-top: 28px; }
+@media (max-width: 680px) {
+  .reader-select-form { align-items: stretch; flex-direction: column; }
+  .reader-file-viewer { min-height: 58vh; }
+  .reader-file-viewer iframe { height: 68vh; }
+  .epub-viewer { padding: 13px; }
+  .epub-controls { flex-wrap: wrap; justify-content: center; }
+  .epub-content { min-height: 45vh; margin: 20px auto; font-size: 15px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
