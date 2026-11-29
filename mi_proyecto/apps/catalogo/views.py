@@ -1,95 +1,109 @@
+# Proyecto: BiblioSmart
+# Autor: Franco Alvarez
+# Descripcion: Consulta libros, materiales y préstamos para los paneles.
+
 from django.shortcuts import render
 
-
-BOOKS = [
-    {
-        "title": "Cien años de soledad",
-        "author": "Gabriel García Márquez",
-        "category": "Literatura",
-        "grade": "4.° y 5.° secundaria",
-        "year": 1967,
-        "format": "ePub",
-        "description": "Una saga familiar que recorre la historia de Macondo.",
-        "color": "cover-gold",
-    },
-    {
-        "title": "El mundo de Sofía",
-        "author": "Jostein Gaarder",
-        "category": "Filosofía",
-        "grade": "3.° a 5.° secundaria",
-        "year": 1991,
-        "format": "PDF",
-        "description": "Un recorrido por las grandes preguntas de la filosofía.",
-        "color": "cover-blue",
-    },
-    {
-        "title": "La ciudad y los perros",
-        "author": "Mario Vargas Llosa",
-        "category": "Literatura",
-        "grade": "4.° y 5.° secundaria",
-        "year": 1963,
-        "format": "PDF",
-        "description": "Una novela sobre la vida y los vínculos en un colegio militar.",
-        "color": "cover-coral",
-    },
-    {
-        "title": "Breve historia del tiempo",
-        "author": "Stephen Hawking",
-        "category": "Ciencia",
-        "grade": "1.° a 5.° secundaria",
-        "year": 1988,
-        "format": "ePub",
-        "description": "Conceptos esenciales del universo explicados con claridad.",
-        "color": "cover-violet",
-    },
-    {
-        "title": "El principito",
-        "author": "Antoine de Saint-Exupéry",
-        "category": "Literatura",
-        "grade": "1.° y 2.° secundaria",
-        "year": 1943,
-        "format": "PDF",
-        "description": "Un clásico sobre la amistad, la imaginación y el cuidado.",
-        "color": "cover-teal",
-    },
-    {
-        "title": "Matemática para todos",
-        "author": "Rosa M. Salazar",
-        "category": "Matemática",
-        "grade": "1.° a 3.° secundaria",
-        "year": 2022,
-        "format": "PDF",
-        "description": "Retos y ejercicios para desarrollar el pensamiento lógico.",
-        "color": "cover-indigo",
-    },
-]
-
-MATERIALS = [
-    {"title": "Guía de comprensión lectora", "type": "PDF", "subject": "Comunicación", "size": "2.4 MB"},
-    {"title": "Láminas del sistema solar", "type": "PDF", "subject": "Ciencia y Tecnología", "size": "5.1 MB"},
-    {"title": "Fichas de razonamiento matemático", "type": "PDF", "subject": "Matemática", "size": "1.8 MB"},
-]
+from apps.autenticacion.decorators import requiere_roles
+from apps.catalogo.models import Material
+from apps.gestion_libros.models import LibroDigital
+from apps.gestion_usuarios.models import Docente
+from apps.prestamos.models import PrestamoDigital
 
 
+BOOK_COLORS = {
+    "Literatura": "cover-gold",
+    "Filosofía": "cover-blue",
+    "Ciencia": "cover-violet",
+    "Matemática": "cover-indigo",
+}
+
+
+def _catalog_books():
+    books = LibroDigital.objects.filter(estado=True, cantidad_licencias__gt=0).order_by("titulo")
+    return [
+        {
+            "title": book.titulo,
+            "author": book.autor,
+            "category": book.categoria,
+            "grade": book.grado_destino or "Todos los grados",
+            "year": book.anio_publicacion or "",
+            "format": book.formato,
+            "description": book.descripcion or "",
+            "color": BOOK_COLORS.get(book.categoria, "cover-indigo"),
+        }
+        for book in books
+    ]
+
+
+@requiere_roles("Estudiante")
 def dashboard_estudiante(request):
+    books = _catalog_books()
+    loans = PrestamoDigital.objects.filter(
+        usuario=request.usuario,
+    ).select_related("libro").order_by("-fecha_solicitud")
+    active_loans = loans.filter(estado__in=["Pendiente", "Aprobado"])
+    loan_rows = [{
+        "title": loan.libro.titulo,
+        "requested": loan.fecha_solicitud,
+        "due": loan.fecha_expiracion,
+        "status": loan.estado,
+    } for loan in loans[:5]]
     return render(
         request,
         "catalogo/dashboard_estudiante.html",
-        {"books": BOOKS, "active_page": "student", "user_name": "Camila", "loan_count": 2, "pending_count": 1},
+        {
+            "books": books,
+            "categories": sorted({book["category"] for book in books}),
+            "grades": sorted({book["grade"] for book in books}),
+            "loans": loan_rows,
+            "active_page": "student",
+            "user_name": request.usuario.nombre_completo.split()[0],
+            "book_count": len(books),
+            "loan_count": active_loans.count(),
+            "pending_count": loans.filter(estado="Pendiente").count(),
+        },
     )
 
 
+@requiere_roles("Docente")
 def dashboard_docente(request):
+    books = _catalog_books()
+    teacher = Docente.objects.filter(usuario=request.usuario).first()
+    materials = Material.objects.filter(
+        usuario_subio=teacher,
+        estado=True,
+    ).order_by("-fecha_subida") if teacher else Material.objects.none()
+    material_rows = [{
+        "title": material.nombre,
+        "subject": material.area or "Material educativo",
+        "type": material.tipo_archivo,
+    } for material in materials]
+    loans_count = PrestamoDigital.objects.filter(
+        usuario=request.usuario,
+        estado="Aprobado",
+    ).count()
     return render(
         request,
         "catalogo/dashboard_docente.html",
-        {"books": BOOKS, "materials": MATERIALS, "active_page": "teacher", "user_name": "María Elena"},
+        {
+            "books": books,
+            "materials": material_rows,
+            "active_page": "teacher",
+            "user_name": request.usuario.nombre_completo.split()[0],
+            "book_count": len(books),
+            "loans_count": loans_count,
+        },
     )
 
 
+@requiere_roles("Estudiante", "Docente")
 def visor_lectura(request):
     return render(
         request,
         "catalogo/visor_lectura.html",
-        {"active_page": "reader", "user_name": "Camila"},
+        {
+            "active_page": "reader",
+            "user_name": request.usuario.nombre_completo.split()[0],
+        },
     )
